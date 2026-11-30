@@ -92,8 +92,11 @@ export async function alignWords(
   workDir: string,
 ): Promise<Word[]> {
   const tokens = script.trim().split(/\s+/).filter(Boolean);
-  const studio = path.join(process.cwd(), "aitrends-2d-studio");
-  const python = path.join(studio, ".venv", "bin", "python");
+  const studio = process.env.STICK_STUDIO_ROOT || path.join(process.cwd(), "aitrends-2d-studio");
+  const venvBin = path.join(studio, ".venv");
+  const pythonBin = path.join(venvBin, "bin");
+  const python = path.join(pythonBin, "python");
+  const resolvedPython = existsSync(python) ? python : (process.env.STICK_PYTHON || "python3");
   const transcriber = path.join(studio, "tools", "transcribe.py");
   if (!existsSync(python) || !existsSync(transcriber)) {
     return approximateWords(tokens, duration);
