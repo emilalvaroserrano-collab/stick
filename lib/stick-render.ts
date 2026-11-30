@@ -60,7 +60,7 @@ export async function renderStory({ projectDir, storyboard, narrationPath, onPro
     silentPath,
     `--props=${propsPath}`,
     "--gl=swangle",
-    "--concurrency=2",
+    "--concurrency=4",
     "--muted",
     "--timeout=60000",
     "--codec=h264",

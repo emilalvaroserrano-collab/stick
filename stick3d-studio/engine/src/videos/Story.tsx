@@ -210,7 +210,7 @@ const MineSet: React.FC<{ t: number; crystal?: number; dim?: number; cobweb?: bo
     <SignMine />
     <Crystal p={[-2.3, 2.1, -8.55]} s={Math.max(0.001, crystal)} glow={clamp(crystal)} />
     {cobweb ? <Cobweb p={[-7.4, 7.2, -8.5]} s={1.2} /> : null}
-    <Dust t={t} n={18} area={[7, 6, 5]} color="rgba(255,235,190,.8)" />
+    <Dust t={t} n={8} area={[7, 6, 5]} color="rgba(255,235,190,.8)" />
   </>
 );
 
@@ -270,7 +270,7 @@ const ForestSet: React.FC<{ t: number; time?: string }> = ({ t, time = "day" }) 
       <Box p={[-4.6, 0.9, -6]} s={[0.08, 0.1, 34]} color="#8a6a4a" line={2} />
       <Box p={[-4.6, 0.55, -6]} s={[0.08, 0.1, 34]} color="#8a6a4a" line={2} />
       <Plant p={[-3.2, 0, -2.4]} s={0.9} pot="#8a5a32" />
-      <Dust t={t} n={12} area={[9, 4, 5]} color={night ? "rgba(180,210,255,.55)" : "rgba(255,240,200,.65)"} />
+      <Dust t={t} n={7} area={[9, 4, 5]} color={night ? "rgba(180,210,255,.55)" : "rgba(255,240,200,.65)"} />
     </>
   );
 };
@@ -292,7 +292,7 @@ const CitySet: React.FC<{ t: number; time?: string }> = ({ t, time = "night" }) 
       <Bin p={[3.4, 0, -0.6]} color="#2f6c5a" />
       <Hydrant p={[2.2, 0, 0.6]} />
       <Taxi p={[5.8, 0, -3.4]} rotY={Math.PI / 2} color="#f2c21a" />
-      <Dust t={t} n={10} area={[10, 4, 5]} color={night ? "rgba(180,210,255,.45)" : "rgba(255,240,200,.55)"} />
+      <Dust t={t} n={6} area={[10, 4, 5]} color={night ? "rgba(180,210,255,.45)" : "rgba(255,240,200,.55)"} />
     </>
   );
 };
@@ -345,7 +345,7 @@ const ShipSet: React.FC<{ t: number; time?: string }> = ({ t, time = "night" }) 
       {[-1, 1].map((sx) => <Cyl key={sx} p={[sx * 3.2, 5.0, -4.7]} rt={0.025} h={8.4} color="#c8b48a" line={1} rot={[0.1, 0, sx * 0.55]} />)}
       <Barrel p={[-6.2, 0, -2.4]} /><Barrel p={[-5.4, 0, -2.9]} /><Crate p={[6.2, 0, -2.6]} s={1.1} />
       <Lantern p={[-4.6, 4.0, -3.2]} dim={night ? 1 : 0.35} t={t} />
-      <Dust t={t} n={12} area={[9, 4, 5]} color={night ? "rgba(180,210,255,.5)" : "rgba(255,240,200,.6)"} />
+      <Dust t={t} n={6} area={[9, 4, 5]} color={night ? "rgba(180,210,255,.5)" : "rgba(255,240,200,.6)"} />
     </>
   );
 };
