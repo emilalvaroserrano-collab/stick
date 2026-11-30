@@ -312,9 +312,11 @@ async function generateProject(
     "[V4+ Styles]",
     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
     "Style: Caption,DejaVu Sans,72,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,2,80,80,760,1",
+    "Style: Title,DejaVu Sans,40,&H00DFF1F5,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,0,0,8,80,80,100,1",
     "",
     "[Events]",
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    `Dialogue: 0,${assTimestamp(0)},${assTimestamp(duration)},Title,,0,0,0,,STICKMAN STUDIO`,
   ];
   chunks.forEach((chunk, index) => {
     const start = index * chunkDuration;
@@ -338,7 +340,6 @@ async function generateProject(
     "drawbox=x=520:y=1660:w=55:h=210:c=0x252824:t=fill",
     "drawbox=x=0:y=310:w=300:h=180:c=0xdce8d7:t=fill",
     "drawbox=x=790:y=180:w=220:h=150:c=0xdce8d7:t=fill",
-    `drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='STICKMAN STUDIO':fontcolor=0xf5f1df:fontsize=40:x=(w-text_w)/2:y=100`,
     `subtitles='${assPath.replaceAll("'", "'\\\\''")}'`,
   ].join(",");
 
