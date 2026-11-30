@@ -1,0 +1,605 @@
+{
+ "source": "whisper:base.en+script",
+ "words": [
+  {
+   "word": "He",
+   "start": 0.0,
+   "end": 0.08
+  },
+  {
+   "word": "spent",
+   "start": 0.08,
+   "end": 0.32
+  },
+  {
+   "word": "five",
+   "start": 0.32,
+   "end": 0.94
+  },
+  {
+   "word": "years",
+   "start": 0.94,
+   "end": 1.36
+  },
+  {
+   "word": "digging",
+   "start": 1.36,
+   "end": 1.92
+  },
+  {
+   "word": "for",
+   "start": 1.92,
+   "end": 2.28
+  },
+  {
+   "word": "diamonds.",
+   "start": 2.28,
+   "end": 2.58
+  },
+  {
+   "word": "Then",
+   "start": 3.52,
+   "end": 3.84
+  },
+  {
+   "word": "he",
+   "start": 3.84,
+   "end": 4.4
+  },
+  {
+   "word": "made",
+   "start": 4.4,
+   "end": 4.56
+  },
+  {
+   "word": "the",
+   "start": 4.56,
+   "end": 4.72
+  },
+  {
+   "word": "biggest",
+   "start": 4.72,
+   "end": 5.06
+  },
+  {
+   "word": "mistake",
+   "start": 5.06,
+   "end": 5.62
+  },
+  {
+   "word": "of",
+   "start": 5.62,
+   "end": 5.86
+  },
+  {
+   "word": "his",
+   "start": 5.86,
+   "end": 5.98
+  },
+  {
+   "word": "life.",
+   "start": 5.98,
+   "end": 6.24
+  },
+  {
+   "word": "A",
+   "start": 7.38,
+   "end": 7.64
+  },
+  {
+   "word": "stickman",
+   "start": 7.64,
+   "end": 8.14
+  },
+  {
+   "word": "chased",
+   "start": 8.14,
+   "end": 8.5
+  },
+  {
+   "word": "one",
+   "start": 8.5,
+   "end": 9.0
+  },
+  {
+   "word": "faint",
+   "start": 9.0,
+   "end": 9.62
+  },
+  {
+   "word": "blue",
+   "start": 9.62,
+   "end": 10.08
+  },
+  {
+   "word": "spark",
+   "start": 10.08,
+   "end": 10.56
+  },
+  {
+   "word": "deep",
+   "start": 10.56,
+   "end": 11.44
+  },
+  {
+   "word": "underground.",
+   "start": 11.44,
+   "end": 12.14
+  },
+  {
+   "word": "His",
+   "start": 13.42,
+   "end": 13.66
+  },
+  {
+   "word": "shoulders",
+   "start": 13.66,
+   "end": 14.12
+  },
+  {
+   "word": "ached.",
+   "start": 14.12,
+   "end": 14.74
+  },
+  {
+   "word": "His",
+   "start": 15.02,
+   "end": 15.12
+  },
+  {
+   "word": "lamp",
+   "start": 15.12,
+   "end": 15.42
+  },
+  {
+   "word": "dimmed.",
+   "start": 15.42,
+   "end": 16.24
+  },
+  {
+   "word": "After",
+   "start": 17.0,
+   "end": 17.14
+  },
+  {
+   "word": "five",
+   "start": 17.14,
+   "end": 17.62
+  },
+  {
+   "word": "years,",
+   "start": 17.62,
+   "end": 18.08
+  },
+  {
+   "word": "he",
+   "start": 18.4,
+   "end": 18.44
+  },
+  {
+   "word": "told",
+   "start": 18.44,
+   "end": 18.62
+  },
+  {
+   "word": "himself",
+   "start": 18.62,
+   "end": 18.92
+  },
+  {
+   "word": "the",
+   "start": 18.92,
+   "end": 19.64
+  },
+  {
+   "word": "ground",
+   "start": 19.64,
+   "end": 19.88
+  },
+  {
+   "word": "had",
+   "start": 19.88,
+   "end": 20.28
+  },
+  {
+   "word": "lied.",
+   "start": 20.28,
+   "end": 20.62
+  },
+  {
+   "word": "He",
+   "start": 21.6,
+   "end": 21.78
+  },
+  {
+   "word": "packed",
+   "start": 21.78,
+   "end": 21.94
+  },
+  {
+   "word": "his",
+   "start": 21.94,
+   "end": 22.22
+  },
+  {
+   "word": "tools",
+   "start": 22.22,
+   "end": 22.46
+  },
+  {
+   "word": "and",
+   "start": 22.46,
+   "end": 23.1
+  },
+  {
+   "word": "walked",
+   "start": 23.1,
+   "end": 23.3
+  },
+  {
+   "word": "away.",
+   "start": 23.3,
+   "end": 23.7
+  },
+  {
+   "word": "Behind",
+   "start": 24.86,
+   "end": 24.86
+  },
+  {
+   "word": "him,",
+   "start": 24.86,
+   "end": 25.18
+  },
+  {
+   "word": "the",
+   "start": 25.54,
+   "end": 25.7
+  },
+  {
+   "word": "tunnel",
+   "start": 25.7,
+   "end": 25.98
+  },
+  {
+   "word": "went",
+   "start": 25.98,
+   "end": 26.36
+  },
+  {
+   "word": "silent.",
+   "start": 26.36,
+   "end": 26.76
+  },
+  {
+   "word": "One",
+   "start": 27.6,
+   "end": 28.2
+  },
+  {
+   "word": "inch",
+   "start": 28.2,
+   "end": 28.74
+  },
+  {
+   "word": "deeper,",
+   "start": 28.74,
+   "end": 29.12
+  },
+  {
+   "word": "a",
+   "start": 29.88,
+   "end": 30.02
+  },
+  {
+   "word": "crystal",
+   "start": 30.02,
+   "end": 30.22
+  },
+  {
+   "word": "vein",
+   "start": 30.22,
+   "end": 30.66
+  },
+  {
+   "word": "caught",
+   "start": 30.66,
+   "end": 31.14
+  },
+  {
+   "word": "the",
+   "start": 31.14,
+   "end": 31.38
+  },
+  {
+   "word": "light",
+   "start": 31.38,
+   "end": 31.62
+  },
+  {
+   "word": "like",
+   "start": 31.62,
+   "end": 32.04
+  },
+  {
+   "word": "a",
+   "start": 32.04,
+   "end": 32.14
+  },
+  {
+   "word": "frozen",
+   "start": 32.14,
+   "end": 32.4
+  },
+  {
+   "word": "sunrise.",
+   "start": 32.4,
+   "end": 33.24
+  },
+  {
+   "word": "Weeks",
+   "start": 34.06,
+   "end": 34.42
+  },
+  {
+   "word": "later,",
+   "start": 34.42,
+   "end": 34.8
+  },
+  {
+   "word": "another",
+   "start": 35.24,
+   "end": 35.6
+  },
+  {
+   "word": "stickman",
+   "start": 35.6,
+   "end": 36.16
+  },
+  {
+   "word": "found",
+   "start": 36.16,
+   "end": 36.5
+  },
+  {
+   "word": "the",
+   "start": 36.5,
+   "end": 36.66
+  },
+  {
+   "word": "tunnel.",
+   "start": 36.66,
+   "end": 36.94
+  },
+  {
+   "word": "He",
+   "start": 37.7,
+   "end": 37.82
+  },
+  {
+   "word": "did",
+   "start": 37.82,
+   "end": 37.94
+  },
+  {
+   "word": "not",
+   "start": 37.94,
+   "end": 38.12
+  },
+  {
+   "word": "know",
+   "start": 38.12,
+   "end": 38.38
+  },
+  {
+   "word": "the",
+   "start": 38.38,
+   "end": 38.56
+  },
+  {
+   "word": "years.",
+   "start": 38.56,
+   "end": 38.9
+  },
+  {
+   "word": "He",
+   "start": 39.5,
+   "end": 39.64
+  },
+  {
+   "word": "did",
+   "start": 39.64,
+   "end": 39.76
+  },
+  {
+   "word": "not",
+   "start": 39.76,
+   "end": 39.92
+  },
+  {
+   "word": "know",
+   "start": 39.92,
+   "end": 40.18
+  },
+  {
+   "word": "the",
+   "start": 40.18,
+   "end": 40.34
+  },
+  {
+   "word": "doubt.",
+   "start": 40.34,
+   "end": 40.54
+  },
+  {
+   "word": "He",
+   "start": 41.28,
+   "end": 41.46
+  },
+  {
+   "word": "simply",
+   "start": 41.46,
+   "end": 41.74
+  },
+  {
+   "word": "kept",
+   "start": 41.74,
+   "end": 42.12
+  },
+  {
+   "word": "digging",
+   "start": 42.12,
+   "end": 42.68
+  },
+  {
+   "word": "until",
+   "start": 42.68,
+   "end": 43.52
+  },
+  {
+   "word": "his",
+   "start": 43.52,
+   "end": 43.78
+  },
+  {
+   "word": "pick",
+   "start": 43.78,
+   "end": 44.04
+  },
+  {
+   "word": "touched",
+   "start": 44.04,
+   "end": 44.76
+  },
+  {
+   "word": "the",
+   "start": 44.76,
+   "end": 45.06
+  },
+  {
+   "word": "blue",
+   "start": 45.06,
+   "end": 45.26
+  },
+  {
+   "word": "stone.",
+   "start": 45.26,
+   "end": 45.66
+  },
+  {
+   "word": "Success",
+   "start": 46.58,
+   "end": 47.1
+  },
+  {
+   "word": "was",
+   "start": 47.1,
+   "end": 47.64
+  },
+  {
+   "word": "never",
+   "start": 47.64,
+   "end": 47.94
+  },
+  {
+   "word": "missing.",
+   "start": 47.94,
+   "end": 48.38
+  },
+  {
+   "word": "It",
+   "start": 49.14,
+   "end": 49.32
+  },
+  {
+   "word": "was",
+   "start": 49.32,
+   "end": 49.44
+  },
+  {
+   "word": "one",
+   "start": 49.44,
+   "end": 49.7
+  },
+  {
+   "word": "inch",
+   "start": 49.7,
+   "end": 49.9
+  },
+  {
+   "word": "away.",
+   "start": 49.9,
+   "end": 50.22
+  },
+  {
+   "word": "The",
+   "start": 51.2,
+   "end": 51.34
+  },
+  {
+   "word": "difference",
+   "start": 51.34,
+   "end": 51.62
+  },
+  {
+   "word": "was",
+   "start": 51.62,
+   "end": 52.02
+  },
+  {
+   "word": "not",
+   "start": 52.02,
+   "end": 52.26
+  },
+  {
+   "word": "luck.",
+   "start": 52.26,
+   "end": 52.52
+  },
+  {
+   "word": "It",
+   "start": 52.52,
+   "end": 53.54
+  },
+  {
+   "word": "was",
+   "start": 53.54,
+   "end": 53.68
+  },
+  {
+   "word": "refusing",
+   "start": 53.68,
+   "end": 54.16
+  },
+  {
+   "word": "to",
+   "start": 54.16,
+   "end": 54.5
+  },
+  {
+   "word": "leave",
+   "start": 54.5,
+   "end": 54.86
+  },
+  {
+   "word": "one",
+   "start": 54.86,
+   "end": 55.5
+  },
+  {
+   "word": "inch",
+   "start": 55.5,
+   "end": 55.92
+  },
+  {
+   "word": "too",
+   "start": 55.92,
+   "end": 56.2
+  },
+  {
+   "word": "early.",
+   "start": 56.2,
+   "end": 56.58
+  }
+ ]
+}

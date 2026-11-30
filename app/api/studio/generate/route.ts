@@ -1,5 +1,6 @@
 import ffmpegPath from "ffmpeg-static";
 import { KokoroTTS, type GenerateOptions } from "kokoro-js";
+import sharp from "sharp";
 import { execFile } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -11,6 +12,7 @@ import {
   type GenerationResult,
   type GenerationStage,
 } from "@/lib/studio-jobs";
+import { buildShotPlan, makeShotSvg } from "@/lib/story-visuals";
 
 const execFileAsync = promisify(execFile);
 let kokoroTts: KokoroTTS | null = null;
@@ -44,7 +46,7 @@ function assTimestamp(seconds: number) {
   return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
 }
 
-function chunkWords(text: string, wordsPerChunk = 7) {
+function chunkWords(text: string, wordsPerChunk = 2) {
   const words = text.trim().split(/\s+/);
   const chunks: string[] = [];
   for (let i = 0; i < words.length; i += wordsPerChunk) {
@@ -311,58 +313,77 @@ async function generateProject(
     "",
     "[V4+ Styles]",
     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-    "Style: Caption,DejaVu Sans,72,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,2,80,80,760,1",
-    "Style: Title,DejaVu Sans,40,&H00DFF1F5,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,0,0,8,80,80,100,1",
+    "Style: Caption,DejaVu Sans,72,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,2,80,80,360,1",
     "",
     "[Events]",
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
-    `Dialogue: 0,${assTimestamp(0)},${assTimestamp(duration)},Title,,0,0,0,,STICKMAN STUDIO`,
   ];
   chunks.forEach((chunk, index) => {
     const start = index * chunkDuration;
     const end = Math.min(duration, (index + 1) * chunkDuration);
-    assLines.push(`Dialogue: 0,${assTimestamp(start)},${assTimestamp(end)},Caption,,0,0,0,,${escAss(chunk.toUpperCase())}`);
+    assLines.push(`Dialogue: 0,${assTimestamp(start)},${assTimestamp(end)},Caption,,0,0,0,,${escAss(chunk)}`);
   });
   const assPath = path.join(projectDir, "captions.ass");
   await writeFile(assPath, assLines.join("\n"));
 
-  await report("render", 70, "Rendering 1080 × 1920 video with narration and captions.");
-  const videoPath = path.join(projectDir, "final.mp4");
-  const filter = [
-    "drawbox=x=0:y=0:w=1080:h=1450:c=0x93c7c8:t=fill",
-    "drawbox=x=0:y=1450:w=1080:h=470:c=0x49645a:t=fill",
-    "drawbox=x=55:y=1540:w=970:h=18:c=0xd7b98a:t=fill",
-    "drawbox=x=460:y=1210:w=150:h=150:c=0xf4edcf:t=fill",
-    "drawbox=x=490:y=1360:w=90:h=310:c=0x252824:t=fill",
-    "drawbox=x=490:y=1450:w=170:h=35:c=0x252824:t=fill",
-    "drawbox=x=410:y=1450:w=170:h=35:c=0x252824:t=fill",
-    "drawbox=x=475:y=1660:w=55:h=210:c=0x252824:t=fill",
-    "drawbox=x=520:y=1660:w=55:h=210:c=0x252824:t=fill",
-    "drawbox=x=0:y=310:w=300:h=180:c=0xdce8d7:t=fill",
-    "drawbox=x=790:y=180:w=220:h=150:c=0xdce8d7:t=fill",
-    `subtitles='${assPath.replaceAll("'", "'\\\\''")}'`,
-  ].join(",");
+  const shots = buildShotPlan(topic, result.script, duration);
+  const storyboardDir = path.join(projectDir, "storyboard");
+  await mkdir(storyboardDir, { recursive: true });
+  const shotFrames: string[] = [];
+  for (const [index, shot] of shots.entries()) {
+    const framePath = path.join(storyboardDir, `${shot.id}.png`);
+    await sharp(Buffer.from(makeShotSvg(topic, index, shot.camera, shot.environment)))
+      .png()
+      .toFile(framePath);
+    shotFrames.push(framePath);
+  }
+  await writeFile(
+    path.join(storyboardDir, "storyboard.json"),
+    JSON.stringify(shots, null, 2),
+  );
 
-  await execFileAsync(ffmpegPath!, [
-    "-hide_banner",
-    "-y",
-    "-f", "lavfi",
-    "-i", `color=c=0x93c7c8:s=1080x1920:r=30:d=${duration}`,
-    "-i", wavPath,
-    "-vf", filter,
-    "-map", "0:v",
-    "-map", "1:a",
+  await report("render", 70, `Rendering ${shots.length} cinematic portrait shots at 1080 × 1920.`);
+  const videoPath = path.join(projectDir, "final.mp4");
+  const ffmpegArgs = ["-hide_banner", "-y", "-filter_complex_threads", "2"];
+  for (const [index, framePath] of shotFrames.entries()) {
+    ffmpegArgs.push(
+      "-loop", "1",
+      "-framerate", "30",
+      "-t", shots[index].duration.toFixed(3),
+      "-i", framePath,
+    );
+  }
+  ffmpegArgs.push("-i", wavPath);
+
+  const videoFilters = shots.map((_, index) => {
+    const pan = [0.35, 0.5, 0.65][index % 3];
+    return `[${index}:v]zoompan=z='min(zoom+0.001,1.05)':x='(iw-iw/zoom)*${pan}':y='(ih-ih/zoom)*0.5':d=1:s=1080x1920:fps=30,setsar=1,format=yuv420p[v${index}]`;
+  });
+  const videoLabels = shots.map((_, index) => `[v${index}]`).join("");
+  videoFilters.push(`${videoLabels}concat=n=${shots.length}:v=1:a=0[base]`);
+  const escapedAssPath = assPath.replaceAll("'", "'\\\\''");
+  videoFilters.push(`[base]subtitles='${escapedAssPath}'[vout]`);
+  ffmpegArgs.push(
+    "-filter_complex", videoFilters.join(";"),
+    "-map", "[vout]",
+    "-map", `${shots.length}:a`,
     "-t", String(duration),
     "-c:v", "libx264",
     "-pix_fmt", "yuv420p",
+    "-r", "30",
     "-preset", "veryfast",
     "-crf", "20",
     "-c:a", "aac",
+    "-ar", "48000",
     "-b:a", "192k",
     "-movflags", "+faststart",
     "-shortest",
     videoPath,
-  ], { timeout: 240_000, maxBuffer: 1024 * 1024 });
+  );
+  await execFileAsync(ffmpegPath!, ffmpegArgs, {
+    timeout: 240_000,
+    maxBuffer: 4 * 1024 * 1024,
+  });
 
   await report("verification", 94, "Checking the final render and export format.");
   const { stderr: videoInfo } = await execFileAsync(
@@ -370,8 +391,8 @@ async function generateProject(
     ["-hide_banner", "-i", videoPath, "-f", "null", "-"],
     { timeout: 30_000 },
   );
-  if (!/1080x1920/.test(videoInfo)) {
-    throw new Error("Rendered video did not pass the 1080 × 1920 portrait check.");
+  if (!/1080x1920/.test(videoInfo) || !/30 fps/.test(videoInfo)) {
+    throw new Error("Rendered video did not pass the 1080 × 1920, 30 FPS portrait checks.");
   }
 
   return {

@@ -11,14 +11,6 @@ const nextConfig: NextConfig = {
       "./node_modules/ffmpeg-static/ffmpeg",
     ],
   },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;
