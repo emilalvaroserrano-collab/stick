@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stickman Studio
 
-## Getting Started
+An audio-first production workspace for creating original 9:16 animated educational Shorts.
 
-First, run the development server:
+## Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## AI configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env.local`, add your API key, and optionally change the script, TTS, base URL, or voice:
 
-## Learn More
+```bash
+cp .env.example .env.local
+```
 
-To learn more about Next.js, take a look at the following resources:
+The app uses server-side script generation and offers local Kokoro JS or Gemini TTS narration, so API credentials are never exposed to the browser. Kokoro downloads the configured ONNX model and voice data on first use and runs locally on CPU. Restart `npm run dev` after changing environment variables.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Script providers
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The new-project dialog supports OpenRouter and OpenAI-compatible script providers.
 
-## Deploy on Vercel
+- OpenRouter is the default and discovers free models from the OpenRouter catalog dynamically.
+- Set `OPENROUTER_API_KEY` for OpenRouter script generation.
+- Set `SCRIPT_PROVIDER=openrouter` or `SCRIPT_PROVIDER=openai` if you want to change the default.
+- Set `OPENROUTER_DEFAULT_MODEL=openrouter/free` or select another free model in the dialog.
+- OpenAI uses the Responses API and a saved prompt configured with `OPENAI_PROMPT_ID` and optional `OPENAI_PROMPT_VERSION`.
+- OpenRouter uses Chat Completions and supports its live-discovered free models.
+- Select Kokoro JS or Gemini TTS in the new-project dialog. Gemini uses `GEMINI_API_KEY`, `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE`, and optional `GEMINI_TTS_STYLE`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Validation
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npm run build
+```
+
+The Stickman production specification is in `todo.md`. The application provides project overview, live preview, shot timeline, and new-project controls.
+
+Video generation runs as a background job. The dashboard polls and shows progress through script writing, narration, captions/timeline, vertical rendering, final verification, and completion. Active job IDs are restored after a page reload; job state is stored in the ignored `.data/studio-jobs` directory, and rendered files are stored under ignored `public/projects`.
