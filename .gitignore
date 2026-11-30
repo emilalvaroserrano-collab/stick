@@ -42,3 +42,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Stick3D + aiTrends kits: dependencies, caches, generated artifacts
+**/node_modules/
+**/.venv/
+**/.cache/
+stick3d-studio/engine/public/*.mp4
+stick3d-studio/engine/public/*.wav
+stick3d-studio/sfx/
+stick3d-studio/ENV-REPORT.md
+stick3d-studio/02-videos/**/out/
+stick3d-studio/02-videos/**/mix.wav
+aitrends-2d-studio/projects/
+aitrends-2d-studio/examples/**/build/
+aitrends-2d-studio/**/*.whisper

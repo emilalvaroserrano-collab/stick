@@ -4,9 +4,29 @@ import "@fontsource/inter/900.css";
 import { Main } from "./Main";
 import { NvidiaV4 } from "./videos/NvidiaV4";
 import { Diamond } from "./videos/Diamond";
+import { Story, DEFAULT_STORY } from "./videos/Story";
 // DURATION: set durationInFrames = ceil(voiceover_seconds * 30). Use --props or edit per video.
 export const Root: React.FC = () => <>
   <Composition id="Main" component={Main} width={720} height={1280} fps={30} durationInFrames={60} />
   <Composition id="NvidiaV4" component={NvidiaV4} width={720} height={1280} fps={30} durationInFrames={661} />
-  <Composition id="Diamond" component={Diamond} width={720} height={1280} fps={30} durationInFrames={1713} />
+  <Composition
+    id="Diamond"
+    component={Diamond}
+    width={720}
+    height={1280}
+    fps={30}
+    durationInFrames={1713}
+  />
+  <Composition
+    id="Story"
+    component={Story}
+    width={720}
+    height={1280}
+    fps={30}
+    durationInFrames={240}
+    defaultProps={DEFAULT_STORY}
+    calculateMetadata={({ props }) => ({
+      durationInFrames: Math.max(1, Math.ceil(Number(props.duration || 8) * 30)),
+    })}
+  />
 </>;

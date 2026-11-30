@@ -1,6 +1,5 @@
 import ffmpegPath from "ffmpeg-static";
 import { KokoroTTS, type GenerateOptions } from "kokoro-js";
-import sharp from "sharp";
 import { execFile } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -12,7 +11,13 @@ import {
   type GenerationResult,
   type GenerationStage,
 } from "@/lib/studio-jobs";
-import { buildShotPlan, makeShotSvg } from "@/lib/story-visuals";
+import {
+  alignWords,
+  buildFallbackStoryboard,
+  normalizeStoryboard,
+  storyboardPrompt,
+} from "@/lib/story-director";
+import { renderStory } from "@/lib/stick-render";
 
 const execFileAsync = promisify(execFile);
 let kokoroTts: KokoroTTS | null = null;
@@ -37,28 +42,6 @@ type ScriptResult = {
   script: string;
 };
 
-function assTimestamp(seconds: number) {
-  const hundredths = Math.round(seconds * 100);
-  const h = Math.floor(hundredths / 36000);
-  const m = Math.floor((hundredths % 36000) / 6000);
-  const s = Math.floor((hundredths % 6000) / 100);
-  const cs = hundredths % 100;
-  return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
-}
-
-function chunkWords(text: string, wordsPerChunk = 2) {
-  const words = text.trim().split(/\s+/);
-  const chunks: string[] = [];
-  for (let i = 0; i < words.length; i += wordsPerChunk) {
-    chunks.push(words.slice(i, i + wordsPerChunk).join(" "));
-  }
-  return chunks;
-}
-
-function escAss(text: string) {
-  return text.replaceAll("{", "\\{").replaceAll("}", "\\}").replaceAll("\n", " ");
-}
-
 async function postJson(url: string, apiKey: string, body: unknown, extraHeaders?: Record<string, string>) {
   const response = await fetch(url, {
     method: "POST",
@@ -75,6 +58,35 @@ async function postJson(url: string, apiKey: string, body: unknown, extraHeaders
     throw new Error(`AI provider request failed (${response.status}): ${detail}`);
   }
   return response;
+}
+
+async function requestStoryboard(
+  provider: "openai" | "openrouter",
+  model: string,
+  apiKey: string,
+  baseUrl: string,
+  prompt: string,
+) {
+  const storyModel = provider === "openai"
+    ? process.env.OPENAI_SCRIPT_MODEL ?? "gpt-4o-mini"
+    : model || process.env.OPENROUTER_DEFAULT_MODEL || "openrouter/free";
+  const response = await postJson(`${baseUrl}/chat/completions`, apiKey, {
+    model: storyModel,
+    temperature: 0.45,
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: "You are a film director. Return only valid JSON." },
+      { role: "user", content: prompt },
+    ],
+  }, provider === "openrouter" ? {
+    "HTTP-Referer": "http://localhost:3000",
+    "X-Title": "Stickman Studio",
+  } : undefined);
+  const completion = await response.json() as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const content = completion.choices?.[0]?.message?.content ?? "{}";
+  return JSON.parse(content) as unknown;
 }
 
 function parseDuration(stderr: string) {
@@ -301,98 +313,52 @@ async function generateProject(
   );
   const duration = Math.min(60, Math.max(10, parseDuration(audioInfo) ?? 58));
 
-  await report("captions", 55, "Building the vertical timeline and synchronized captions.");
-  const chunks = chunkWords(result.script);
-  const chunkDuration = duration / chunks.length;
-  const assLines = [
-    "[Script Info]",
-    "ScriptType: v4.00+",
-    "PlayResX: 1080",
-    "PlayResY: 1920",
-    "ScaledBorderAndShadow: yes",
-    "",
-    "[V4+ Styles]",
-    "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-    "Style: Caption,DejaVu Sans,72,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,2,80,80,360,1",
-    "",
-    "[Events]",
-    "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
-  ];
-  chunks.forEach((chunk, index) => {
-    const start = index * chunkDuration;
-    const end = Math.min(duration, (index + 1) * chunkDuration);
-    assLines.push(`Dialogue: 0,${assTimestamp(start)},${assTimestamp(end)},Caption,,0,0,0,,${escAss(chunk)}`);
-  });
-  const assPath = path.join(projectDir, "captions.ass");
-  await writeFile(assPath, assLines.join("\n"));
+  await report("captions", 55, "Directing the storyboard and aligning captions to the narration.");
+  const tokens = result.script.trim().split(/\s+/).filter(Boolean);
+  const words = await alignWords(wavPath, result.script, duration, projectDir);
 
-  const shots = buildShotPlan(topic, result.script, duration);
-  const storyboardDir = path.join(projectDir, "storyboard");
-  await mkdir(storyboardDir, { recursive: true });
-  const shotFrames: string[] = [];
-  for (const [index, shot] of shots.entries()) {
-    const framePath = path.join(storyboardDir, `${shot.id}.png`);
-    await sharp(Buffer.from(makeShotSvg(topic, index, shot.camera, shot.environment)))
-      .png()
-      .toFile(framePath);
-    shotFrames.push(framePath);
-  }
-  await writeFile(
-    path.join(storyboardDir, "storyboard.json"),
-    JSON.stringify(shots, null, 2),
-  );
-
-  await report("render", 70, `Rendering ${shots.length} cinematic portrait shots at 1080 × 1920.`);
-  const videoPath = path.join(projectDir, "final.mp4");
-  const ffmpegArgs = ["-hide_banner", "-y", "-filter_complex_threads", "2"];
-  for (const [index, framePath] of shotFrames.entries()) {
-    ffmpegArgs.push(
-      "-loop", "1",
-      "-framerate", "30",
-      "-t", shots[index].duration.toFixed(3),
-      "-i", framePath,
+  let storyboard;
+  try {
+    const raw = await requestStoryboard(
+      provider,
+      model,
+      apiKey,
+      baseUrl,
+      storyboardPrompt(topic, result.script, duration, words),
     );
+    storyboard = normalizeStoryboard(raw, duration, words, tokens, result.title);
+  } catch (error) {
+    console.warn("Storyboard model failed; using the deterministic director.", error);
+    storyboard = buildFallbackStoryboard(result.script, duration, words, topic);
   }
-  ffmpegArgs.push("-i", wavPath);
-
-  const videoFilters = shots.map((_, index) => {
-    const pan = [0.35, 0.5, 0.65][index % 3];
-    return `[${index}:v]zoompan=z='min(zoom+0.001,1.05)':x='(iw-iw/zoom)*${pan}':y='(ih-ih/zoom)*0.5':d=1:s=1080x1920:fps=30,setsar=1,format=yuv420p[v${index}]`;
-  });
-  const videoLabels = shots.map((_, index) => `[v${index}]`).join("");
-  videoFilters.push(`${videoLabels}concat=n=${shots.length}:v=1:a=0[base]`);
-  const escapedAssPath = assPath.replaceAll("'", "'\\\\''");
-  videoFilters.push(`[base]subtitles='${escapedAssPath}'[vout]`);
-  ffmpegArgs.push(
-    "-filter_complex", videoFilters.join(";"),
-    "-map", "[vout]",
-    "-map", `${shots.length}:a`,
-    "-t", String(duration),
-    "-c:v", "libx264",
-    "-pix_fmt", "yuv420p",
-    "-r", "30",
-    "-preset", "veryfast",
-    "-crf", "20",
-    "-c:a", "aac",
-    "-ar", "48000",
-    "-b:a", "192k",
-    "-movflags", "+faststart",
-    "-shortest",
-    videoPath,
+  storyboard.title = result.title;
+  await writeFile(
+    path.join(projectDir, "storyboard.json"),
+    JSON.stringify(storyboard, null, 2),
   );
-  await execFileAsync(ffmpegPath!, ffmpegArgs, {
-    timeout: 240_000,
-    maxBuffer: 4 * 1024 * 1024,
+
+  await report("render", 72, `Rendering ${storyboard.scenes.length} storyboard scenes at 720 × 1280.`);
+  let lastProgress = 0;
+  const videoPath = await renderStory({
+    projectDir,
+    storyboard,
+    narrationPath: wavPath,
+    onProgress: (fraction) => {
+      const progress = 72 + Math.round(fraction * 22);
+      if (progress <= lastProgress + 1) return;
+      lastProgress = progress;
+      void report("render", progress, `Rendering storyboard frames (${Math.round(fraction * 100)}%).`).catch(() => {});
+    },
   });
 
-  await report("verification", 94, "Checking the final render and export format.");
+  await report("verification", 96, "Checking the final render and export format.");
   const { stderr: videoInfo } = await execFileAsync(
     ffmpegPath!,
     ["-hide_banner", "-i", videoPath, "-f", "null", "-"],
     { timeout: 30_000 },
   );
-  if (!/1080x1920/.test(videoInfo) || !/30 fps/.test(videoInfo)) {
-    throw new Error("Rendered video did not pass the 1080 × 1920, 30 FPS portrait checks.");
+  if (!/720x1280/.test(videoInfo) || !/30 fps/.test(videoInfo)) {
+    throw new Error("Rendered video did not pass the 720 × 1280, 30 FPS portrait checks.");
   }
 
   return {
@@ -404,7 +370,7 @@ async function generateProject(
     ttsProvider,
     videoUrl: `/projects/${jobId}/final.mp4`,
     audioUrl: `/projects/${jobId}/narration.wav`,
-    captionsUrl: `/projects/${jobId}/captions.ass`,
+    captionsUrl: `/projects/${jobId}/storyboard.json`,
   };
 }
 
